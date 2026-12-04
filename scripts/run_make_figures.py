@@ -1,4 +1,6 @@
-"""Step 4: figures for the walkthrough, from the tables the other steps wrote.
+"""Figures for the README and the blog post, from the tables the other steps wrote.
+
+Figures whose input is a per-split table that is not committed are skipped when it is missing.
 
 python -P scripts/run_make_figures.py \
         --results results
@@ -214,6 +216,64 @@ def figure_tfm_pools(results: Path, figures: Path) -> None:
     plt.close(fig)
 
 
+def _equal_budget_tables(results: Path) -> tuple[pd.DataFrame, pd.Series]:
+    eb = pd.read_csv(results / "within_vs_across" / "equal_budget_more_members_vs_partner.csv")
+    eb["name"] = eb["partner"].str.replace("TA-", "", regex=False).str.replace("-1016", "", regex=False)
+    sat = pd.read_csv(results / "within_vs_across" / "saturation_vs_8_members.csv").set_index("members").loc[16]
+    return eb, sat
+
+
+def figure_equal_budget(results: Path, figures: Path) -> None:
+    """Every partner of TabPFN-3.5 (8 members) against TabPFN-3.5 with 16 members, with intervals."""
+    eb, sat = _equal_budget_tables(results)
+    eb = eb.sort_values("mean_pct")
+    rows = [(f"TabPFN-3.5 x8 + {n}", m, lo, hi) for n, m, lo, hi in eb[["name", "mean_pct", "ci_low_pct", "ci_high_pct"]].itertuples(index=False)]
+    rows.append(("TabPFN-3.5 x16 vs x8\n(more members of the same TFM)", sat.mean_pct, sat.ci_low_pct, sat.ci_high_pct))
+    fig, ax = plt.subplots(figsize=(8.5, 6.2))
+    for i, (_, m, lo, hi) in enumerate(rows):
+        color = MUTED if i == len(rows) - 1 else BLUE if lo > 0 else ORANGE if hi < 0 else "#9bbbe0"
+        ax.barh(i, m, color=color, height=0.65)
+        ax.plot([lo, hi], [i, i], color=INK, linewidth=1.2)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=9)
+    ax.axvline(0, color=MUTED, linewidth=0.8)
+    ax.set_xlabel(
+        "Mean error reduction vs. TabPFN-3.5 with 16 members (%)\n"
+        "(grey bar: 16 vs. 8 members; lines: 95% bootstrap interval over 84 datasets)",
+        fontsize=9,
+    )
+    ax.set_title("Equal budget: a second TFM or more TabPFN-3.5 members?", fontsize=11, loc="left", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(figures / "equal_budget.png", dpi=150)
+    plt.close(fig)
+
+
+def figure_equal_budget_summary(results: Path, figures: Path) -> None:
+    """A wide four-bar summary of the equal-budget result, all against TabPFN-3.5 with 8 members."""
+    eb, sat = _equal_budget_tables(results)
+    eb = eb.set_index("partner")
+    rows = [("TabPFN-3.5 with 16 members", sat.mean_pct, MUTED)]
+    for key, name, color in (
+        ("TA-Kumo-Tabular", "Kumo Tabular", BLUE),
+        ("TA-Seldon", "Seldon", BLUE),
+        ("TA-TabDPT", "TabDPT", ORANGE),
+    ):
+        rows.append((f"TabPFN-3.5 (8) + {name}", eb.loc[key, "vs_tabpfn_alone_mean_pct"], color))
+    rows = rows[::-1]
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    for i, (_, m, color) in enumerate(rows):
+        ax.barh(i, m, color=color, height=0.62)
+        ax.text(m + (0.15 if m >= 0 else -0.15), i, f"{m:+.1f}%", va="center", ha="left" if m >= 0 else "right", fontsize=11)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=12)
+    ax.tick_params(axis="y", length=0)
+    ax.axvline(0, color=MUTED, linewidth=0.8)
+    ax.set_xlim(-8.5, 6.5)
+    ax.set_xlabel("Mean error reduction vs. TabPFN-3.5 with 8 members (%), 84 small BeyondArena datasets", fontsize=11)
+    ax.set_title("More members of one TFM, or a second TFM?", fontsize=14, loc="left", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(figures / "equal_budget_summary.png", dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", type=Path, required=True)
@@ -222,11 +282,17 @@ def main() -> None:
     figures = results.parent / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     figure_leaderboard(results, figures)
-    figure_weights(results, figures)
+    if (results / "ensemble_weights.parquet").exists():
+        figure_weights(results, figures)
+    else:
+        print("Skipping ensemble_weights.png: results/ensemble_weights.parquet is not committed, run step 4 first.")
     figure_subsets(results, figures)
     if (results / "tfm_study").exists():
         figure_tfm_pairs(results, figures)
         figure_tfm_pools(results, figures)
+    if (results / "within_vs_across").exists():
+        figure_equal_budget(results, figures)
+        figure_equal_budget_summary(results, figures)
 
 
 if __name__ == "__main__":
