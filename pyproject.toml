@@ -1,0 +1,26 @@
+[project]
+name = "beyondarena-ensemble"
+version = "0.1.0"
+description = "Post-hoc ensembles over the BeyondArena roster and across tabular foundation models"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.14"
+# tabarena and bencheval live in one repository and are pinned to the same commit: the commit
+# these results were produced with. Install with `--prerelease=allow` (AutoGluon pre-release).
+dependencies = [
+  "tabarena[plot] @ git+https://github.com/autogluon/tabarena@bfa8c50c17885e5b722d75ce5bcb5db3822257a3#subdirectory=packages/tabarena",
+  "bencheval @ git+https://github.com/autogluon/tabarena@bfa8c50c17885e5b722d75ce5bcb5db3822257a3#subdirectory=packages/bencheval",
+  "stream-unzip",
+  "scipy",
+]
+
+[project.optional-dependencies]
+# Step 4 only: the equal-budget TabPFN-3.5 comparison through the hosted Prior Labs API.
+tabpfn-api = [
+  "tabarena[data-foundry,preprocessing] @ git+https://github.com/autogluon/tabarena@bfa8c50c17885e5b722d75ce5bcb5db3822257a3#subdirectory=packages/tabarena",
+  "tabpfn-client",
+]
+
+[tool.uv]
+package = false
+prerelease = "allow"
