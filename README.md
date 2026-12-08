@@ -12,9 +12,10 @@ Along the way it also builds the BeyondArena counterpart of the TabArena paper's
 ensemble", a post-hoc ensemble over all 26 roster models, TFMs and tuned trees and neural networks
 alike.
 
-The blog post [Benchmarking Tabular Models and Ensembling Tabular Foundation Models](https://stefanbschneider.github.io/blog/tabular-benchmarks-tfm-ensembles)
-summarizes the results for a broader audience. This README has the method, the full tables, the
-checks and the limits.
+The blog post [Ensembling Tabular Foundation Models](https://stefanbschneider.github.io/blog/tfm-ensembles)
+summarizes the results for a broader audience, and
+[Benchmarking Tabular Models](https://stefanbschneider.github.io/blog/tabular-benchmarks) introduces
+TabArena and BeyondArena. This README has the method, the full tables, the checks and the limits.
 
 ![More members of one TFM, or a second TFM?](figures/equal_budget_summary.png)
 
