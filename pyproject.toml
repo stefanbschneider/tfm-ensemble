@@ -1,5 +1,5 @@
 [project]
-name = "beyondarena-ensemble"
+name = "tfm-ensemble"
 version = "0.1.0"
 description = "Post-hoc ensembles over the BeyondArena roster and across tabular foundation models"
 readme = "README.md"
