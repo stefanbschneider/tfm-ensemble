@@ -1,7 +1,7 @@
 [project]
 name = "tfm-ensemble"
 version = "0.1.0"
-description = "Post-hoc ensembles over the BeyondArena roster and across tabular foundation models"
+description = "Does ensembling multiple tabular foundation models beat the best single one? Post-hoc ensembles simulated from BeyondArena's stored predictions"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11,<3.14"
