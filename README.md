@@ -23,6 +23,11 @@ Everything except the TabPFN API calls of step 3 is simulated from stored predic
 training anything, on the 26 methods of the BeyondArena roster and its `core2k` protocol (2,000
 splits of 142 datasets), on a 4-core machine without a GPU.
 
+The roster is the one at the pinned TabArena commit (13 November 2026): 26 models, 18 of them TFMs.
+The leaderboard has grown since, to 32 models and 4 systems in December 2026 (among them LightPFN-2,
+FirePFN, Causilo-1.5 and TabPFN-4). Those are not in the pools, so the best single model and the best
+partners may differ today.
+
 ## Results in short
 
 1. Ensembling across TFMs helps: weights fitted on validation over all 18 TFMs reduce the error of
